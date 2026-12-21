@@ -359,7 +359,7 @@
   function applySettings(nextSettings) {
     state.settings = mergeSettings(nextSettings);
     if (!state.ready) return;
-    injectStaticStyles();
+    clearLegacyStaticStyles();
     if (!isEnabled()) {
       restoreAll();
       return;
@@ -408,9 +408,10 @@
     });
   }
 
-  function injectStaticStyles() {
+  function clearLegacyStaticStyles() {
     // Deliberately no blanket CSS hiding: selector-based CSS bypasses the
     // candidate safety checks and can hide unrelated controls or message content.
+    // Remove any leftover style element from older builds.
     const existing = document.getElementById(STYLE_ID);
     if (existing) existing.remove();
   }
@@ -419,7 +420,7 @@
     state.ready = true;
     startObserver();
     refreshSettings().finally(() => {
-      injectStaticStyles();
+      clearLegacyStaticStyles();
       if (isEnabled()) schedule([document.documentElement]);
     });
 

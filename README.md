@@ -32,6 +32,14 @@ A lightweight Manifest V3 browser extension that hides selected subscription/upg
 - Settings are stored locally in `chrome.storage.local` as split keys (`hlup_enabled`, `hlup_sites`, `hlup_customPhrases`, `hlup_stats`) with migration from legacy `settings`.
 - Detection is intentionally conservative to avoid hiding normal UI/content.
 
+## Package for release
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/package.ps1
+```
+
+This creates `dist/FocusLLM-v<version>.zip` with only the files needed for store upload (`manifest.json`, `icons/`, `src/`, and docs). Bump `manifest.json` version before packaging.
+
 ## Privacy
 
 See [`PRIVACY.md`](./PRIVACY.md). FocusLLM stores settings/statistics locally and does not send data anywhere.

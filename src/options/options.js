@@ -122,7 +122,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "hide-llm-upgrade-prompts-settings.json";
+        a.download = "focusllm-settings.json";
         a.click();
         URL.revokeObjectURL(url);
       } catch {
