@@ -1,4 +1,4 @@
-﻿## FocusLLM
+## FocusLLM
 
 Hide upgrade prompts and subscription upsells on AI chat sites so you can focus.
 

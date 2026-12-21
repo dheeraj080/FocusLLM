@@ -1,4 +1,4 @@
-﻿# FocusLLM
+# FocusLLM
 
 A lightweight Manifest V3 browser extension that hides selected subscription/upgrade prompts on ChatGPT, Claude, Gemini, Perplexity, and Grok.
 

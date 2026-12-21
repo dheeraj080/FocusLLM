@@ -1,4 +1,4 @@
-﻿# Privacy Policy (FocusLLM)
+# Privacy Policy (FocusLLM)
 
 FocusLLM does not collect, transmit, sell, or share personal data.
 
