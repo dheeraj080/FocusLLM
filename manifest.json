@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "FocusLLM",
+  "version": "1.0.0",
+  "description": "Hide upgrade prompts and subscription upsells on ChatGPT, Claude, Gemini, Perplexity, and Grok.",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "FocusLLM",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_page": "src/options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://grok.com/*",
+        "https://www.grok.com/*"
+      ],
+      "js": ["src/shared/constants.js", "src/content/index.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "focusllm@dheeraj080.github.io",
+      "strict_min_version": "109.0"
+    }
+  }
+}

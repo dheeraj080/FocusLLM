@@ -1,0 +1,52 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FocusLLM</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="panel">
+    <header class="header">
+      <div class="mark">H</div>
+      <div>
+        <h1>FocusLLM</h1>
+        <p>Less noise. More focus.</p>
+      </div>
+    </header>
+
+    <section class="master">
+      <div>
+        <strong>Protection</strong>
+        <span id="statusText">Loading settingsâ€¦</span>
+      </div>
+      <label class="switch">
+        <input id="globalToggle" type="checkbox" aria-label="Enable extension globally">
+        <span class="slider"></span>
+      </label>
+    </section>
+
+    <section class="sites">
+      <div class="section-heading">
+        <h2>Supported websites</h2>
+        <span class="muted">Per-site controls</span>
+      </div>
+      <div id="siteList"></div>
+    </section>
+
+    <section class="stats">
+      <div>
+        <span class="muted">Hidden this install</span>
+        <strong id="totalCount">0</strong>
+      </div>
+      <div class="stat-link"><a href="../options/options.html" target="_blank">Settings â†—</a></div>
+    </section>
+
+    <footer>All settings and statistics stay on this device.</footer>
+  </main>
+  <script src="../shared/constants.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+

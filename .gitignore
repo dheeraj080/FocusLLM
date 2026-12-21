@@ -1,0 +1,17 @@
+﻿# OS/editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Node/Python
+node_modules/
+__pycache__/
+*.pyc
+
+# Build artifacts
+dist/
+*.zip
+*.xpi
+
+# Local
+old/
