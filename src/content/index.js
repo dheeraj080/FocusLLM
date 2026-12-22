@@ -183,6 +183,14 @@
     }
   }
 
+  function isDialogLike(el) {
+    if (!(el instanceof Element)) return false;
+    const role = (el.getAttribute("role") || "").toLowerCase();
+    if (role === "dialog" || role === "alertdialog") return true;
+    if (el.getAttribute("aria-modal") === "true") return true;
+    return false;
+  }
+
   function hasPromotionSignal(el, rule) {
     if (matchesGenericCTA(el)) return true;
 
@@ -212,6 +220,24 @@
       if (el.tagName === "A" && isConversationHref(el.getAttribute("href") || "")) return false;
       return true;
     }
+
+    // Popup/dialog-specific: hide small modal promos that contain an upgrade CTA/link or upgrade phrase.
+    if (isDialogLike(el) && text.length <= 800) {
+      const hasEditable = Boolean(el.querySelector("input, textarea, select, [contenteditable='true'], [contenteditable='plaintext-only']"));
+      if (!hasEditable) {
+        const hasUpgradeCTA = Array.from(el.querySelectorAll("button, a[href], [role='button']")).some(node => {
+          if (matchesGenericCTA(node)) return true;
+          return hrefMatches(node, rule);
+        });
+        if (hasUpgradeCTA) return true;
+
+        const dialogPhraseHit = [...(rule.phrases || []), ...custom].some(p => {
+          const c = normalize(p);
+          return c.length >= 6 && text.includes(c);
+        });
+        if (dialogPhraseHit) return true;
+      }
+    }
     return false;
   }
 
@@ -239,10 +265,24 @@
     return true;
   }
 
-  function chooseSmallestUsefulTarget(el) {
+  function chooseSmallestUsefulTarget(el, rule) {
     // Hide the CTA itself. For a short CTA inside a compact promo card, hide the card.
     // Never climb into containers that look like navigation/chat lists or message content.
     let target = el;
+
+    // If the promo CTA lives inside a modal/dialog popup, hide the whole popup.
+    const dialog = el.closest('[role="dialog"], [role="alertdialog"], [aria-modal="true"]');
+    if (dialog && isSafeCandidate(dialog)) {
+      const dialogText = getText(dialog);
+      if (dialogText.length <= 1200) {
+        const hasUpgradeCTA = Array.from(dialog.querySelectorAll("button, a[href], [role='button']")).some(node => {
+          return matchesGenericCTA(node) || hrefMatches(node, rule || getRule());
+        });
+        if (hasUpgradeCTA) return dialog;
+      }
+    }
+
+    if (isDialogLike(el)) return target;
     const parent = el.parentElement;
     if (
       parent &&
@@ -314,7 +354,16 @@
     if (!(root instanceof Element || root instanceof Document)) return;
     pruneDisconnected();
     const rule = getRule();
-    const selectors = ["button", "a[href]", "a", "[role='button']", ...(rule.selectors || [])];
+    const selectors = [
+      "button",
+      "a[href]",
+      "a",
+      "[role='button']",
+      "[role='dialog']",
+      "[role='alertdialog']",
+      "[aria-modal='true']",
+      ...(rule.selectors || [])
+    ];
     const selector = [...new Set(selectors)].join(",");
     const candidates = [];
 
@@ -336,7 +385,7 @@
       // but never hide actual inputs/editors.
       if (!isSafeCandidate(el, { allowInMessage: selectorMatch || genericCTA })) continue;
       if (!(selectorMatch || genericCTA || hasPromotionSignal(el, rule))) continue;
-      hideElement(chooseSmallestUsefulTarget(el), { allowInMessage: selectorMatch || genericCTA });
+      hideElement(chooseSmallestUsefulTarget(el, rule), { allowInMessage: selectorMatch || genericCTA });
     }
   }
 
