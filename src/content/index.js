@@ -13,7 +13,7 @@
   const SITE_RULES = globalThis.HLUP_SITE_RULES || {
     "chatgpt.com": { phrases: ["upgrade to plus", "upgrade to pro", "get plus", "get chatgpt plus", "view plans", "try pro"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
     "claude.ai": { phrases: ["upgrade plan", "try claude pro", "upgrade to pro", "get claude pro", "subscribe to pro"], hrefHosts: [], hrefPaths: ["/upgrade", "/settings/billing"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
-    "gemini.google.com": { phrases: ["upgrade to google ai", "try google ai pro", "get google ai pro", "upgrade plan", "google one"], hrefHosts: ["one.google.com"], hrefPaths: ["/upgrade"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "gemini.google.com": { phrases: ["upgrade to google ai plus", "upgrade to google ai pro", "upgrade to google ai", "try google ai pro", "get google ai pro", "upgrade plan", "google ai plus", "google ai pro", "google one"], hrefHosts: ["one.google.com"], hrefPaths: ["/upgrade", "/one"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]', 'a[href*="one.google.com" i]'] },
     "perplexity.ai": { phrases: ["upgrade to pro", "try pro", "get perplexity pro", "subscribe to pro", "get pro"], hrefHosts: [], hrefPaths: ["/pro", "/pricing"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
     "grok.com": { phrases: ["upgrade to premium", "subscribe", "get premium", "upgrade plan", "supergrok"], hrefHosts: [], hrefPaths: ["/subscribe", "/premium"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] }
   };
@@ -171,16 +171,47 @@
     return false;
   }
 
+  function isConversationHref(href) {
+    if (!href) return false;
+    try {
+      const url = new URL(href, location.origin);
+      const path = (url.pathname || "").toLowerCase();
+      // Common conversation/thread routes across supported sites.
+      return /(^|\/)(c|chat|chats|conversation|conversations|thread|threads|app|search)(\/|$)/.test(path);
+    } catch {
+      return false;
+    }
+  }
+
   function hasPromotionSignal(el, rule) {
     if (matchesGenericCTA(el)) return true;
 
     const text = getText(el);
     if (!text) return false;
-    if (text.length > MAX_TEXT && !isInteractive(el)) return false;
 
     const custom = Array.isArray(state.settings.customPhrases) ? state.settings.customPhrases : [];
-    if (phraseMatches(text, rule.phrases) || phraseMatches(text, custom)) return true;
-    if (isInteractive(el) && hrefMatches(el, rule)) return true;
+    const label = getLabel(el);
+    const aria = normalize(el.getAttribute("aria-label") || "");
+    const title = normalize(el.getAttribute("title") || "");
+
+    // Phrase matches: only trust short CTA-like labels/attributes (or short banner text).
+    // This avoids hiding chats/content that merely mention an upgrade phrase.
+    const phraseSources = isInteractive(el) ? [label, aria, title].filter(Boolean) : [text];
+    const phraseSourceMax = isInteractive(el) ? 80 : MAX_TEXT;
+    const hasPhrase = [...(rule.phrases || []), ...custom].some(phrase => {
+      const candidate = normalize(phrase);
+      if (candidate.length < 4) return false;
+      return phraseSources.some(value => value.length > 0 && value.length <= phraseSourceMax && value.includes(candidate));
+    });
+    if (hasPhrase) {
+      if (el.tagName === "A" && isConversationHref(el.getAttribute("href") || "")) return false;
+      return true;
+    }
+
+    if (isInteractive(el) && hrefMatches(el, rule)) {
+      if (el.tagName === "A" && isConversationHref(el.getAttribute("href") || "")) return false;
+      return true;
+    }
     return false;
   }
 
@@ -210,13 +241,25 @@
 
   function chooseSmallestUsefulTarget(el) {
     // Hide the CTA itself. For a short CTA inside a compact promo card, hide the card.
+    // Never climb into containers that look like navigation/chat lists or message content.
     let target = el;
     const parent = el.parentElement;
-    if (parent && parent !== document.body && !parent.matches("header, nav, main, aside, footer, form")) {
-      const parentText = normalize(parent.innerText || parent.textContent);
-      const controls = parent.querySelectorAll("button, a, [role='button'], input, textarea, select").length;
-      // Only collapse one compact wrapper; never climb multiple levels into site navigation.
-      if (parentText.length > 0 && parentText.length <= 260 && controls <= 3) target = parent;
+    if (
+      parent &&
+      parent !== document.body &&
+      !parent.matches("header, nav, main, aside, footer, form, li, [role='navigation'], [role='menu'], [role='listbox'], [role='listitem'], article, [data-message-author-role]") &&
+      !parent.closest("nav, aside, [role='navigation'], [role='menu'], [role='listbox'], article, [data-message-author-role], [data-testid*='conversation-turn' i]")
+    ) {
+      const hasConversationLink = Array.from(parent.querySelectorAll("a[href]")).some(a => {
+        if (a === el) return false;
+        return isConversationHref(a.getAttribute("href") || "");
+      });
+      if (!hasConversationLink) {
+        const parentText = normalize(parent.innerText || parent.textContent);
+        const controls = parent.querySelectorAll("button, a, [role='button'], input, textarea, select").length;
+        // Only collapse one compact wrapper; never climb multiple levels into site navigation.
+        if (parentText.length > 0 && parentText.length <= 260 && controls <= 3) target = parent;
+      }
     }
     return target;
   }
@@ -283,6 +326,9 @@
 
     for (const el of candidates) {
       if (el.hasAttribute(HIDDEN_ATTR)) continue;
+
+      // Never hide conversation/thread links (chat list items).
+      if (el.tagName === "A" && isConversationHref(el.getAttribute("href") || "")) continue;
 
       const selectorMatch = shouldHideBySelector(el, rule);
       const genericCTA = matchesGenericCTA(el);

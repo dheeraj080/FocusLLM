@@ -24,7 +24,7 @@
       key: "gemini.google.com",
       name: "Gemini",
       hosts: ["gemini.google.com"],
-      phrases: ["upgrade", "upgrade to google ai", "try google ai pro", "get google ai pro", "upgrade plan", "google one", "google ai plus", "google ai pro"],
+      phrases: ["upgrade to google ai plus", "upgrade to google ai pro", "upgrade to google ai", "try google ai pro", "get google ai pro", "upgrade plan", "google ai plus", "google ai pro", "google one"],
       hrefHosts: ["one.google.com"],
       hrefPaths: ["/upgrade", "/one"],
       selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]', 'a[href*="one.google.com" i]']
