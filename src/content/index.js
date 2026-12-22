@@ -6,7 +6,7 @@
   const MAX_TEXT = 180;
   const DEFAULTS = globalThis.HLUP_DEFAULTS || {
     enabled: true,
-    sites: { "chatgpt.com": true, "claude.ai": true, "gemini.google.com": true, "perplexity.ai": true, "grok.com": true },
+    sites: { "chatgpt.com": true, "claude.ai": true, "gemini.google.com": true, "perplexity.ai": true, "grok.com": true, "deepseek.com": true, "qwen.ai": true, "chat.mistral.ai": true, "copilot.microsoft.com": true, "poe.com": true, "meta.ai": true, "kimi.com": true, "duck.ai": true, "you.com": true, "huggingface.co": true, "pi.ai": true, "character.ai": true },
     customPhrases: [],
     stats: { total: 0, bySite: {} }
   };
@@ -15,7 +15,19 @@
     "claude.ai": { phrases: ["upgrade plan", "try claude pro", "upgrade to pro", "get claude pro", "subscribe to pro"], hrefHosts: [], hrefPaths: ["/upgrade", "/settings/billing"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
     "gemini.google.com": { phrases: ["upgrade to google ai plus", "upgrade to google ai pro", "upgrade to google ai", "try google ai pro", "get google ai pro", "upgrade plan", "google ai plus", "google ai pro", "google one"], hrefHosts: ["one.google.com"], hrefPaths: ["/upgrade", "/one"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]', 'a[href*="one.google.com" i]'] },
     "perplexity.ai": { phrases: ["upgrade to pro", "try pro", "get perplexity pro", "subscribe to pro", "get pro"], hrefHosts: [], hrefPaths: ["/pro", "/pricing"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
-    "grok.com": { phrases: ["upgrade to premium", "subscribe", "get premium", "upgrade plan", "supergrok"], hrefHosts: [], hrefPaths: ["/subscribe", "/premium"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] }
+    "grok.com": { phrases: ["upgrade to premium", "subscribe", "get premium", "upgrade plan", "supergrok"], hrefHosts: [], hrefPaths: ["/subscribe", "/premium"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "deepseek.com": { phrases: ["upgrade plan", "get pro", "subscribe", "go pro"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade", "/subscription"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "qwen.ai": { phrases: ["upgrade plan", "get pro", "subscribe", "upgrade to pro", "premium plan"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade", "/vip", "/subscription"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "chat.mistral.ai": { phrases: ["upgrade to pro", "upgrade plan", "try le chat pro", "get pro", "subscribe to pro"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade", "/subscribe"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "copilot.microsoft.com": { phrases: ["get copilot pro", "upgrade to copilot pro", "try copilot pro", "copilot pro", "upgrade plan", "go pro"], hrefHosts: [], hrefPaths: ["/pro", "/upgrade"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "poe.com": { phrases: ["subscribe to poe", "upgrade to poe", "get poe subscription", "poe subscription", "upgrade plan"], hrefHosts: [], hrefPaths: ["/subscribe", "/subscription", "/pricing"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "meta.ai": { phrases: ["upgrade plan", "get premium", "subscribe"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade", "/subscribe"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "kimi.com": { phrases: ["upgrade plan", "get premium", "subscribe", "upgrade to pro", "go pro"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade", "/vip", "/subscription"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "duck.ai": { phrases: ["upgrade plan", "subscribe", "get pro"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade", "/subscription"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "you.com": { phrases: ["upgrade to pro", "get youpro", "try youpro", "upgrade plan", "subscribe"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade", "/subscribe"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "huggingface.co": { phrases: ["upgrade to pro", "get pro", "subscribe to pro", "upgrade plan"], hrefHosts: [], hrefPaths: ["/pricing", "/subscribe", "/settings/billing"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "pi.ai": { phrases: ["upgrade plan", "subscribe", "get pro"], hrefHosts: [], hrefPaths: ["/pricing", "/upgrade", "/subscribe"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] },
+    "character.ai": { phrases: ["upgrade to c.ai+", "get c.ai+", "subscribe to c.ai+", "c.ai+", "upgrade plan"], hrefHosts: [], hrefPaths: ["/plus", "/pricing", "/subscription", "/upgrade"], selectors: ['[data-testid*="upgrade" i]', '[data-testid*="upsell" i]'] }
   };
   const STORAGE_KEYS = globalThis.HLUP_STORAGE_KEYS || {
     enabled: "hlup_enabled",
@@ -77,6 +89,18 @@
     if (host === "gemini.google.com") return "gemini.google.com";
     if (host === "perplexity.ai" || host.endsWith(".perplexity.ai")) return "perplexity.ai";
     if (host === "grok.com" || host.endsWith(".grok.com")) return "grok.com";
+    if (host === "deepseek.com" || host.endsWith(".deepseek.com")) return "deepseek.com";
+    if (host === "qwen.ai" || host.endsWith(".qwen.ai") || host === "qianwen.com" || host.endsWith(".qianwen.com")) return "qwen.ai";
+    if (host === "mistral.ai" || host.endsWith(".mistral.ai")) return "chat.mistral.ai";
+    if (host === "copilot.microsoft.com" || host === "copilot.com" || host.endsWith(".copilot.com")) return "copilot.microsoft.com";
+    if (host === "poe.com" || host.endsWith(".poe.com")) return "poe.com";
+    if (host === "meta.ai" || host.endsWith(".meta.ai")) return "meta.ai";
+    if (host === "kimi.com" || host.endsWith(".kimi.com") || host === "kimi.ai" || host.endsWith(".kimi.ai")) return "kimi.com";
+    if (host === "duck.ai" || host.endsWith(".duck.ai")) return "duck.ai";
+    if (host === "you.com" || host.endsWith(".you.com")) return "you.com";
+    if (host === "huggingface.co") return "huggingface.co";
+    if (host === "pi.ai" || host.endsWith(".pi.ai")) return "pi.ai";
+    if (host === "character.ai" || host.endsWith(".character.ai")) return "character.ai";
     return null;
   }
 
